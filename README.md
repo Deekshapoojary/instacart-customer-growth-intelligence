@@ -106,3 +106,14 @@ Leave the remaining transformations intact. Select **Close & Apply**, then **Ref
 ## Limitations
 
 Order intervals are capped at 30 days. There are no calendar dates, prices, margins or campaign exposures. Segments describe historical activity. Pair metrics are global, rounded and limited to frequent pairs. Neither churn nor financial returns can be inferred.
+
+## Dataset Attribution and Usage
+
+This project uses the Instacart Online Grocery Shopping Dataset (2017), originally released by Instacart for non-commercial use.
+
+- [Original Instacart dataset announcement](https://tech.instacart.com/3-million-instacart-orders-open-sourced-d40d29ead6f2)
+- [Kaggle competition rules](https://www.kaggle.com/competitions/basket-analysis/rules)
+
+This independent project was developed for educational and personal portfolio purposes. It showcases analytical methodology, aggregated insights, and business intelligence capabilities.
+
+No original datasets, individual customer records, or populated Power BI files are distributed through this repository. This project is not affiliated with or endorsed by Instacart.
