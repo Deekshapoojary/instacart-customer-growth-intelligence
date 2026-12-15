@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "3cca1b3c16382bec7d2c",
+  "displayName": "Cross-selling & Basket",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 2240,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F1'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "6ba63320d3dc2b4ef5f6",
+      "target": "ed0df09be243e91f2a80",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6ba63320d3dc2b4ef5f6",
+      "target": "876ba082991027d40a2b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6ba63320d3dc2b4ef5f6",
+      "target": "4162f12c47654c7fc7ab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6ba63320d3dc2b4ef5f6",
+      "target": "0c9ddb7a50cc2afa14cb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6ba63320d3dc2b4ef5f6",
+      "target": "7f84825063748578d39f",
+      "type": "NoFilter"
+    }
+  ]
+}

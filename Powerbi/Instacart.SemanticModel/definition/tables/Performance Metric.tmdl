@@ -1,0 +1,48 @@
+table 'Performance Metric'
+	lineageTag: c002a28e-b93d-49cf-8599-6718670c7aee
+
+	column 'Performance Metric'
+		lineageTag: 104e0f6e-f95d-48fd-bfb4-63b4b89f089b
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Performance Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Performance Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Performance Metric Fields'
+		isHidden
+		lineageTag: 62f59e35-4245-45ab-a8ce-6d330a2c445a
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Performance Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Performance Metric Order'
+		isHidden
+		formatString: 0
+		lineageTag: 485d126a-da29-4f86-9fa5-4138d5452638
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Performance Metric' = calculated
+		mode: import
+		source =
+				{
+				    ("Purchase Volume", NAMEOF('_Measures'[Total Product Purchases]), 0),
+				    ("Reorder Rate", NAMEOF('_Measures'[Product Reorder Rate]), 1)
+				}
+
+	annotation PBI_Id = 9218bba320794948b1b55e986f4e78f8
+

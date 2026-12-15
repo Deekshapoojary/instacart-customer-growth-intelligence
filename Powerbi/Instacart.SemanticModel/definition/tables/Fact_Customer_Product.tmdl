@@ -1,0 +1,53 @@
+table Fact_Customer_Product
+	lineageTag: 7892c6b2-c4fa-4e55-9220-5d14195c06c1
+
+	column user_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 63defbc8-0227-41a9-8dbc-ea358b8ed196
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e7b54f3e-a60d-4cf7-afe1-a02ef4af8302
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b55189b-2f31-4f5f-a518-4072f8e3801c
+		summarizeBy: sum
+		sourceColumn: purchase_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column reorder_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 55965a98-1369-47f7-a541-479c5ab999cd
+		summarizeBy: sum
+		sourceColumn: reorder_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Customer_Product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Instacart\outputs\fact_customer_product.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"user_id", Int64.Type}, {"product_id", Int64.Type}, {"purchase_count", Int64.Type}, {"reorder_count", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

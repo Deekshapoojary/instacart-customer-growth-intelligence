@@ -1,0 +1,103 @@
+table Dim_Customer
+	lineageTag: 983d969e-cdb8-41fb-87e7-2c1c76dbdeb4
+
+	column user_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fc0a1af5-7cfd-460c-9a04-60e783ed53ec
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_prior_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fadfe51-701d-4bba-864d-727cb252a770
+		summarizeBy: sum
+		sourceColumn: total_prior_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column average_purchase_gap
+		dataType: double
+		lineageTag: 4394ca46-455e-40e9-a5a9-5f714f9ff6aa
+		summarizeBy: average
+		sourceColumn: average_purchase_gap
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_basket_size
+		dataType: double
+		lineageTag: 59a95885-0d77-42a5-a77b-c1a86edaf89d
+		summarizeBy: average
+		sourceColumn: avg_basket_size
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reorder_rate
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 481e4d41-e2d7-4e1d-94f6-6eeaa41b8169
+		summarizeBy: average
+		sourceColumn: reorder_rate
+
+		annotation SummarizationSetBy = User
+
+	column favorite_department_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ba3bd58d-4002-400f-82ed-4d63a4dcba33
+		summarizeBy: none
+		sourceColumn: favorite_department_id
+
+		annotation SummarizationSetBy = User
+
+	column favorite_department_purchase_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e86f726-6b64-46fa-a6e5-63d4acbd2045
+		summarizeBy: sum
+		sourceColumn: favorite_department_purchase_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: c7e1f26c-12f8-4418-b49d-2f91c24423a3
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column behavioral_subgroup
+		dataType: string
+		lineageTag: 632630a2-1575-40f4-bfcc-c5d6432bfe23
+		summarizeBy: none
+		sourceColumn: behavioral_subgroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Behavioral Subgroup Label' = IF(Dim_Customer[behavioral_subgroup] = "None", "Not in Subgroup", Dim_Customer[behavioral_subgroup])
+		lineageTag: aaaf72ae-1b75-49e7-b737-a2bef97069e0
+		summarizeBy: none
+
+	partition Dim_Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Instacart\outputs\instacart_customer_segments.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"user_id", Int64.Type}, {"total_orders", Int64.Type}, {"average_purchase_gap", type number}, {"Avg_basket_size", type number}, {"reorder_rate", type number}, {"department_id", Int64.Type}, {"purchase_count", Int64.Type}, {"segment", type text}, {"behavioral_subgroup", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"total_orders", "total_prior_orders"}, {"Avg_basket_size", "avg_basket_size"}, {"department_id", "favorite_department_id"}, {"purchase_count", "favorite_department_purchase_count"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

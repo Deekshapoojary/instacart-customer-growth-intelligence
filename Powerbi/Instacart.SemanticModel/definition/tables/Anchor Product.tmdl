@@ -1,0 +1,30 @@
+table 'Anchor Product'
+	lineageTag: 4743c0d7-68df-4ad8-9305-64e784ec687c
+
+	column Product
+		lineageTag: 4bf4943c-ea1f-4dbf-b6e4-08069ed15792
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Product]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Anchor Product' = calculated
+		mode: import
+		source =
+				
+				DISTINCT(
+				    UNION(
+				        SELECTCOLUMNS(
+				            Market_Basket,
+				            "Product", Market_Basket[product_A]
+				        ),
+				        SELECTCOLUMNS(
+				            Market_Basket,
+				            "Product", Market_Basket[product_B]
+				        )
+				    )
+				)
+
+	annotation PBI_Id = d28ac5b015a64a7caf1508dbd9e971eb
+

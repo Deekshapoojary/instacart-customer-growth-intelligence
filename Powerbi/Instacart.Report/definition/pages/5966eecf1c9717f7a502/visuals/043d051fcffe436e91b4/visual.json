@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "043d051fcffe436e91b4",
+  "position": {
+    "x": 1759.1769020602062,
+    "y": 93.573239471287565,
+    "z": 7000,
+    "height": 144.61318827380805,
+    "width": 461.0608708494351
+  },
+  "visualGroup": {
+    "displayName": "PRIOR ITEM LINES",
+    "groupMode": "ScaleMode"
+  }
+}

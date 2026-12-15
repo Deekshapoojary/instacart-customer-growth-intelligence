@@ -1,0 +1,296 @@
+table Market_Basket
+	lineageTag: 83aeb00b-35a4-4f5b-90a6-479ce1b9a99e
+
+	measure 'Selected Product A' = IF([Basket Pair Eligible] = 1, SELECTEDVALUE(Market_Basket[product_A]), "Select a product pair")
+		lineageTag: 7505496d-ea97-4eec-a0ad-bbae2987df16
+
+	measure 'Selected Product B' = IF([Basket Pair Eligible] = 1, SELECTEDVALUE(Market_Basket[product_B]), "Select a product pair")
+		lineageTag: 9cf86a30-d844-4535-a51e-e4134d9ddfa0
+
+	measure 'Selected Co-orders' =
+			IF([Basket Pair Eligible] = 1,
+			                        SELECTEDVALUE(Market_Basket[orders]),
+			                        BLANK())
+		lineageTag: 57717bd4-cd5b-4298-a74b-4f7e5b09130c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Selected Support' =
+			IF([Basket Pair Eligible] = 1,
+			                       SELECTEDVALUE(Market_Basket[support]),
+			                       BLANK())
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d350d4f8-9e57-48bd-900e-ba90532fccfd
+
+	measure 'Selected Lift' =
+			IF([Basket Pair Eligible] = 1,
+			                SELECTEDVALUE(Market_Basket[lift]),
+			                BLANK())
+		formatString: 0.00
+		lineageTag: 2e595569-0f8a-474f-b212-e3af97044685
+
+	measure 'Selected Confidence' = ```
+			
+			var selecteddirection =  SELECTEDVALUE('Confidence Direction'[Direction],
+			                                         "A → B")
+			
+			return 
+			            IF([Basket Pair Eligible] = 1,
+			                           SWITCH(
+			                                   selecteddirection,
+			                                   "A → B", SELECTEDVALUE(Market_Basket[confidence_A_B]),
+			                                   "B → A", SELECTEDVALUE(Market_Basket[confidence_B_A])))
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cef879d9-9541-468f-9fb4-42d5dafde516
+
+	measure 'Association Strength' = ```
+			SWITCH(TRUE(),
+			                              ISBLANK([Selected Lift]) , "Select a product pair",
+			                              [Selected Lift] > 1 ,"Positive Association",
+			                              [Selected Lift] >=0.99 && [Selected Lift] <= 1.01 , "	Near-independent Association",
+			                              [Selected Lift] < 1 ,"Negative Association"
+			                              
+			                              )
+			```
+		lineageTag: 6ae8bd64-4617-4597-b109-3b27ad9e64bd
+
+	measure 'Support P75' =
+			CALCULATE(PERCENTILE.INC(Market_Basket[support],0.75),
+			                        REMOVEFILTERS(Market_Basket))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: db70b6b2-1da5-4a84-bc5f-7ffd26e31933
+
+	measure 'Support P25' =
+			CALCULATE(PERCENTILE.INC(Market_Basket[support],0.25),
+			                        REMOVEFILTERS(Market_Basket))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 12b64c61-4b04-47ea-ba3b-5aaeea6308a5
+
+	measure 'Support Classification' =
+			SWITCH(TRUE(),
+			                                ISBLANK([Selected Support]) ,"Select a product pair",
+			                                [Selected Support] >= [Support P75] , "High Support",
+			                                [Selected Support] <= [Support P25] , "Low Support",
+			                                "Medium Support"
+			                                )
+		lineageTag: f0aaa2fb-c9b1-41bf-8e78-a600f9c6c688
+
+	measure 'Confidence P75' =
+			
+			VAR SelectedDirection =
+			    SELECTEDVALUE('Confidence Direction'[Direction], "A → B")
+			
+			RETURN
+			    SWITCH(
+			        SelectedDirection,
+			        "A → B",
+			            CALCULATE(
+			                PERCENTILE.INC(Market_Basket[confidence_A_B], 0.75),
+			                REMOVEFILTERS(Market_Basket)
+			            ),
+			        "B → A",
+			            CALCULATE(
+			                PERCENTILE.INC(Market_Basket[confidence_B_A], 0.75),
+			                REMOVEFILTERS(Market_Basket)
+			            )
+			    )
+		lineageTag: 4f29fbc8-c6fb-4599-859a-3764895064d5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Confidence P25' =
+			
+			VAR SelectedDirection =
+			    SELECTEDVALUE('Confidence Direction'[Direction], "A → B")
+			
+			RETURN
+			    SWITCH(
+			        SelectedDirection,
+			        "A → B",
+			            CALCULATE(
+			                PERCENTILE.INC(Market_Basket[confidence_A_B], 0.25),
+			                REMOVEFILTERS(Market_Basket)
+			            ),
+			        "B → A",
+			            CALCULATE(
+			                PERCENTILE.INC(Market_Basket[confidence_B_A], 0.25),
+			                REMOVEFILTERS(Market_Basket)
+			            )
+			    )
+		lineageTag: fb0f026a-a7fb-4cd5-8fa7-77cff542a64f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Confidence Classification' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Selected Confidence]), "Select a product pair",
+			    [Selected Confidence] >= [Confidence P75], "High Confidence",
+			    [Selected Confidence] <= [Confidence P25], "Low Confidence",
+			    "Medium Confidence"
+			)
+		lineageTag: f98884dd-503f-48ff-96a6-e6d9c49df6cc
+
+	measure 'Recommended Strategy' =
+			
+			VAR LiftValue = [Selected Lift]
+			VAR SupportLevel = [Support Classification]
+			VAR ConfidenceLevel = [Confidence Classification]
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			
+			        ISBLANK(LiftValue) ||
+			        ISBLANK([Selected Confidence]) ||
+			        ISBLANK([Selected Support]),
+			            "Select a product pair",
+			
+			        LiftValue < 0.99,
+			            "Avoid prioritizing cross-selling",
+			
+			        LiftValue <= 1.01,
+			            "No strong association",
+			
+			        SupportLevel = "High Support" &&
+			        ConfidenceLevel = "High Confidence",
+			            "Broad-reach cross-selling",
+			
+			        ConfidenceLevel = "High Confidence",
+			            "Targeted product recommendations",
+			
+			        SupportLevel = "High Support" &&
+			        ConfidenceLevel = "Medium Confidence",
+			            "Test promotional bundles",
+			
+			        ConfidenceLevel = "Medium Confidence",
+			            "Selective cross-selling",
+			
+			        "Low priority opportunity"
+			    )
+		lineageTag: 1291e68c-80a7-49d1-9f9a-e10553ee08cc
+
+	measure 'Anchor Product Filter' = VAR ProductsInScope = VALUES('Anchor Product'[Product]) RETURN IF(NOT ISFILTERED('Anchor Product'[Product]) || SELECTEDVALUE(Market_Basket[product_A]) IN ProductsInScope || SELECTEDVALUE(Market_Basket[product_B]) IN ProductsInScope, 1, 0)
+		formatString: 0
+		lineageTag: 671023fd-1e4f-4096-8358-0feb5a30d26b
+
+	measure 'Minimum Confidence Filter' = VAR Cutoff = [Minimum Confidence Value] VAR PairConfidence = IF(SELECTEDVALUE('Confidence Direction'[Direction], "A → B") = "B → A", SELECTEDVALUE(Market_Basket[confidence_B_A]), SELECTEDVALUE(Market_Basket[confidence_A_B])) RETURN IF(Cutoff = 0 || ROUND(PairConfidence, 6) >= Cutoff, 1, 0)
+		formatString: 0
+		lineageTag: 8b2dc285-5796-4245-96ce-e694739e3c53
+
+	measure 'Basket Pair Eligible' = IF(HASONEVALUE(Market_Basket[Pair ID]) && [Anchor Product Filter] = 1 && [Minimum Confidence Filter] = 1 && ROUND(SELECTEDVALUE(Market_Basket[support]), 6) >= SELECTEDVALUE('Minimum Support'[Minimum Support], 0) && SELECTEDVALUE(Market_Basket[lift]) >= SELECTEDVALUE('Minimum Lift'[Minimum Lift], 0) && SELECTEDVALUE(Market_Basket[orders]) >= SELECTEDVALUE('Minimum Co-orders'[Minimum Co-orders], 0), 1, 0)
+		lineageTag: bc09ae99-e08a-43ef-b99a-6a8e0dcbba79
+
+	column product_A
+		dataType: string
+		lineageTag: 208d060d-d2d4-43a6-98ee-5b6447c2052d
+		summarizeBy: none
+		sourceColumn: product_A
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_B
+		dataType: string
+		lineageTag: a9d2af8f-5c49-42fa-b67d-5dab28e735e5
+		summarizeBy: none
+		sourceColumn: product_B
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders
+		dataType: int64
+		formatString: 0
+		lineageTag: e323a3f8-8343-421d-8af7-9b72e175a5ca
+		summarizeBy: none
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = User
+
+	column support
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9bced385-c55e-406e-a729-5ad3bcc1d47e
+		summarizeBy: none
+		sourceColumn: support
+
+		annotation SummarizationSetBy = User
+
+	column confidence_A_B
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 944ef4e8-29a7-4d9b-8da8-441e0e7d8689
+		summarizeBy: none
+		sourceColumn: confidence_A_B
+
+		annotation SummarizationSetBy = User
+
+	column confidence_B_A
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e6e6da12-487d-4a3a-bd1c-9c20478cd215
+		summarizeBy: none
+		sourceColumn: confidence_B_A
+
+		annotation SummarizationSetBy = User
+
+	column lift
+		dataType: double
+		lineageTag: f4a1ab7d-3b8b-416f-8409-498b2566ba55
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Product Pair' = Market_Basket[product_A] & " +  " & Market_Basket[product_B]
+		lineageTag: 779992bb-54b7-40ea-a3e0-508446e0f8c4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Duplicate Pair Count' =
+			
+			CALCULATE(
+			    COUNTROWS(Market_Basket),
+			    ALLEXCEPT(
+			        Market_Basket,
+			        Market_Basket[Product Pair]
+			    )
+			)
+		formatString: 0
+		lineageTag: 11507bfc-b3b4-44c1-9580-65d7ee53e4b0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pair ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: a7cf591f-3996-4d5b-b4fb-1e89f6022c58
+		summarizeBy: count
+		sourceColumn: Pair ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Market_Basket = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Instacart\outputs\instacart_market_basket.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"product_A", type text}, {"product_B", type text}, {"orders", Int64.Type}, {"support", type number}, {"confidence_A_B", type number}, {"confidence_B_A", type number}, {"lift", type number}}),
+				    #"Divided Column" = Table.TransformColumns(#"Changed Type", {{"support", each _ / 100, type number}}),
+				    #"Divided Column1" = Table.TransformColumns(#"Divided Column", {{"confidence_A_B", each _ / 100, type number}}),
+				    #"Divided Column2" = Table.TransformColumns(#"Divided Column1", {{"confidence_B_A", each _ / 100, type number}}),
+				    #"Added Index" = Table.AddIndexColumn(#"Divided Column2", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "Pair ID"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "043d051fcffe436e91b3",
+  "position": {
+    "x": 1284.5053781967656,
+    "y": 93.573239471287565,
+    "z": 6000,
+    "height": 144.61318827380805,
+    "width": 459.35953922268442
+  },
+  "visualGroup": {
+    "displayName": "TOP REORDER SHARE",
+    "groupMode": "ScaleMode"
+  }
+}

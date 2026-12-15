@@ -1,0 +1,122 @@
+table Dim_Product
+	lineageTag: 95602adc-b586-4d0b-979f-4b1eac88a9b3
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 513a21c4-ff7f-4c84-8642-3608030e6907
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_clean
+		dataType: string
+		lineageTag: 21d4579e-6048-4c2f-a3f8-adfcf18adfe3
+		summarizeBy: none
+		sourceColumn: product_name_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column aisle_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ea8a2f81-0ba0-47c5-9ec6-8a369df0cb1e
+		summarizeBy: none
+		sourceColumn: aisle_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column aisle
+		dataType: string
+		lineageTag: 7b6ea55b-9a77-4be0-88b7-439df706accd
+		summarizeBy: none
+		sourceColumn: aisle
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 53674bce-b92d-48c9-a370-126d91cc90e1
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: d872d91c-de8b-42ba-a9be-1c70f888bb8e
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Display Name' =
+			VAR ProductName = Dim_Product[product_name_clean]
+			VAR NameCount =
+			    CALCULATE(COUNTROWS(Dim_Product), ALLEXCEPT(Dim_Product, Dim_Product[product_name_clean]))
+			RETURN
+			    IF(
+			        NameCount > 1 || ISBLANK(ProductName),
+			        COALESCE(ProductName, "Unnamed product") & " [" & FORMAT(Dim_Product[product_id], "0") & "]",
+			        ProductName
+			    )
+		dataType: string
+		lineageTag: f34d87ac-2866-4a88-a852-63abf069728c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Department Display Name' =
+			VAR Words = SUBSTITUTE(TRIM(Dim_Product[department]), " ", "|")
+			RETURN
+			    IF(
+			        Words <> "",
+			        CONCATENATEX(
+			            GENERATESERIES(1, PATHLENGTH(Words)),
+			            VAR Word = PATHITEM(Words, [Value])
+			            RETURN UPPER(LEFT(Word, 1)) & LOWER(MID(Word, 2, LEN(Word))),
+			            " ",
+			            [Value], ASC
+			        )
+			    )
+		dataType: string
+		lineageTag: 3a355a3a-26ae-4b92-8ba5-e8235542101d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Aisle Display Name' =
+			VAR Words = SUBSTITUTE(TRIM(Dim_Product[aisle]), " ", "|")
+			RETURN
+			    IF(
+			        Words <> "",
+			        CONCATENATEX(
+			            GENERATESERIES(1, PATHLENGTH(Words)),
+			            VAR Word = PATHITEM(Words, [Value])
+			            RETURN UPPER(LEFT(Word, 1)) & LOWER(MID(Word, 2, LEN(Word))),
+			            " ",
+			            [Value], ASC
+			        )
+			    )
+		dataType: string
+		lineageTag: 616dffe7-c732-45f7-87bd-8802e131c789
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Instacart\outputs\dim_product.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"product_id", Int64.Type}, {"product_name_clean", type text}, {"aisle_id", Int64.Type}, {"aisle", type text}, {"department_id", Int64.Type}, {"department", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

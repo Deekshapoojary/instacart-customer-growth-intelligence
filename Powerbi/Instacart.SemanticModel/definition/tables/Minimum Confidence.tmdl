@@ -1,0 +1,32 @@
+table 'Minimum Confidence'
+	lineageTag: 9eeb8e2c-5c8c-4b7f-8c9b-9a0b190ff68d
+
+	measure 'Minimum Confidence Value' = SELECTEDVALUE('Minimum Confidence'[Minimum Confidence], 0)
+		formatString: 0%;-0%;0%
+		lineageTag: 78bdd2b2-bc9e-4a92-b885-26a0c56b6afb
+
+	column 'Minimum Confidence'
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3721ba97-4706-4396-a226-589ddd4095f2
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	column Choice
+		lineageTag: 1be3b701-2deb-427f-a792-cf2c6471116d
+		summarizeBy: none
+		sourceColumn: [Choice]
+		sortByColumn: 'Minimum Confidence'
+
+	partition 'Minimum Confidence' = calculated
+		mode: import
+		source = DATATABLE("Choice", STRING, "Value", DOUBLE, {{"All", 0}, {"10%", 0.1}, {"20%", 0.2}, {"30%", 0.3}, {"40%", 0.4}, {"50%", 0.5}, {"60%", 0.6}, {"70%", 0.7}, {"80%", 0.8}, {"90%", 0.9}})
+
+	annotation PBI_Id = 4cbce36e4555489fa170ad0ac4b4308c
+

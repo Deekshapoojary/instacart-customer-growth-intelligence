@@ -1,0 +1,37 @@
+Modified Instacart.Report/definition/pages/1de9213bb850b0eec641/visuals/20b5bbfc459fd5307200/visual.json
+Modified Instacart.Report/definition/pages/1de9213bb850b0eec641/visuals/bd4366a8f55b60960bde/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/0c9ddb7a50cc2afa14cb/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/2d2f758d525627c42b87/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/372955d1aeab3f65d6c1/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/4162f12c47654c7fc7ab/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/6ad5245a5a6514fd4a96/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/6ba63320d3dc2b4ef5f6/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/7f84825063748578d39f/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/876ba082991027d40a2b/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/9d6c2da3e512acb54b1e/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/b1b828f8af5a7705a316/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/da049b2a58bd9f0ed164/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/dd802fc7b3a1c7014726/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/ed0df09be243e91f2a80/visual.json
+Modified Instacart.Report/definition/pages/3cca1b3c16382bec7d2c/visuals/fdacf512c6638c3cae04/visual.json
+Modified Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/524797281c7778960067/visual.json
+Modified Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/65fbc3c2eb470aef16c7/visual.json
+Modified Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/919c8abe4f2a983ed4c9/visual.json
+Modified Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/9dc04d8311bb798e1d26/visual.json
+Modified Instacart.Report/definition/pages/9be58af53f03734a6ee5/visuals/0ead489982594645b09e/visual.json
+Modified Instacart.Report/definition/pages/9be58af53f03734a6ee5/visuals/11c1750f51f9aa71f4cd/visual.json
+Modified Instacart.Report/definition/pages/9be58af53f03734a6ee5/visuals/e03f85c01b93b1c7d865/visual.json
+Modified Instacart.Report/definition/pages/a80e250bdca303e43065/visuals/0f94a87f053967480c4c/visual.json
+Modified Instacart.Report/definition/pages/a80e250bdca303e43065/visuals/37ed3b989e8c471669e9/visual.json
+Modified Instacart.Report/definition/pages/a80e250bdca303e43065/visuals/c7ab073cce1edc2f1e3c/visual.json
+Modified Instacart.SemanticModel/definition/model.tmdl
+Modified Instacart.SemanticModel/definition/tables/Dim_Customer.tmdl
+Modified Instacart.SemanticModel/definition/tables/Market_Basket.tmdl
+Added Instacart.SemanticModel/definition/tables/Minimum Co-orders.tmdl
+Modified Instacart.SemanticModel/definition/tables/Minimum Confidence.tmdl
+Added Instacart.SemanticModel/definition/tables/Minimum Lift.tmdl
+Added Instacart.SemanticModel/definition/tables/Minimum Support.tmdl
+Modified Instacart.SemanticModel/definition/tables/_Measures.tmdl
+Removed Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/043d051fcffe436e91d0/visual.json
+Removed Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/043d051fcffe436e91d1/visual.json
+Removed Instacart.Report/definition/pages/5966eecf1c9717f7a502/visuals/043d051fcffe436e91d2/visual.json

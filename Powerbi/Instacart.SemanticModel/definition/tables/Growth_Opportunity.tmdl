@@ -1,0 +1,55 @@
+table Growth_Opportunity
+	lineageTag: 9bd05169-01d5-4291-9239-f0c5a7432e02
+
+	column ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d74cff0-8967-4e45-be24-320acff5fd61
+		summarizeBy: count
+		sourceColumn: ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opportunity
+		dataType: string
+		lineageTag: 59cc2325-801a-447b-b88a-1f5636d537b5
+		summarizeBy: none
+		sourceColumn: Opportunity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recommended Experiment'
+		dataType: string
+		lineageTag: 5004c0e9-e91a-41d7-b1e0-07b89c5d46f0
+		summarizeBy: none
+		sourceColumn: Recommended Experiment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Success Metric'
+		dataType: string
+		lineageTag: c4d1ab3a-cbb0-4f58-b836-683a5721f37f
+		summarizeBy: none
+		sourceColumn: Success Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: 95622f4d-f6de-4ca0-961d-17d1aff322c2
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Growth_Opportunity = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("ZVLLTgMxDPyVaM9UiNcHoKqHSghQxa3qwZt4dyPywvaWwtfjpNpy6NEeT2bGzn7f3XU33Q4Lgpj3mewEjNr5QBZTkDgnCP4XnSHM5JAMz+OooM+JL8zVGbI5HZWi0PLC4ImlO9zsu3ttbSLS6NNo1jNL1oKXuZz6DOQqBqlqlYDJ8xQxiVbRJ3eefsXTokYgeK3zoK1tGgi/5so9+1vGoBTKhbwyw48RH1uu/9e3yWqpPAjVQ91J06rY5lRCJmwij1qvKTOvGENQ15eNUXazrZZtjvqQg7YoExGlhuO5lEzSQuq2Bu8wWTQyEfKUg6tCzyJgpxavzfXAnyiG9QrXcZ+09ZK/za15kwmpZTjW84yV3gORV/umx0G9G4fsx1SNEIrGVG/GQiyg3Sq93KXCM6VlxTtkBP0a3eHwBw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [ID = _t, Opportunity = _t, #"Recommended Experiment" = _t, #"Success Metric" = _t, Priority = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"ID", Int64.Type}, {"Opportunity", type text}, {"Recommended Experiment", type text}, {"Success Metric", type text}, {"Priority", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

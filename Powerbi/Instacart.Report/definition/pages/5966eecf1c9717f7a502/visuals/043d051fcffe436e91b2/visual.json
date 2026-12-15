@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "043d051fcffe436e91b2",
+  "position": {
+    "x": 808.13252270657438,
+    "y": 93.573239471287565,
+    "z": 5000,
+    "height": 144.61318827380805,
+    "width": 459.35953922268442
+  },
+  "visualGroup": {
+    "displayName": "LEADING DEPARTMENT",
+    "groupMode": "ScaleMode"
+  }
+}

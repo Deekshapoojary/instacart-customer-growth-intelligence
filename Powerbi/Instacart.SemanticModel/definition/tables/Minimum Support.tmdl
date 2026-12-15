@@ -1,0 +1,20 @@
+table 'Minimum Support'
+	lineageTag: 0a1a0808-3a5a-48f9-8586-cf0d014917e6
+
+	column Choice
+		lineageTag: 922f3938-0d54-46f4-9104-2a88f73fc5f6
+		summarizeBy: none
+		sourceColumn: [Choice]
+		sortByColumn: 'Minimum Support'
+
+	column 'Minimum Support'
+		lineageTag: c8b7d946-6260-4fe5-ba21-a909e72389d8
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Minimum Support' = calculated
+		mode: import
+		source = DATATABLE("Choice", STRING, "Value", DOUBLE, {{"All", 0}, {"0.03%", 0.0003}, {"0.05%", 0.0005}, {"0.10%", 0.001}, {"0.25%", 0.0025}, {"0.50%", 0.005}, {"1.00%", 0.01}})
+
+	annotation PBI_Id = 28191835-dddf-4243-8297-67b210d3f401
+

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "eaf01794f7ae09ce63c6",
+  "position": {
+    "x": 1756,
+    "y": 148,
+    "z": 6000,
+    "height": 164,
+    "width": 456,
+    "tabOrder": 22000
+  },
+  "visualGroup": {
+    "displayName": "Avg basket size kpi",
+    "groupMode": "ScaleMode"
+  }
+}

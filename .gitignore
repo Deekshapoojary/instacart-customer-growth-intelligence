@@ -1,0 +1,55 @@
+# Local environments and credentials
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.env*
+.aws/
+.codex/
+.agents/
+.kaggle/
+kaggle.json
+*credentials*
+*secrets*
+*.pem
+*.key
+*.pfx
+*.odc
+*.dsn
+*.log
+*.tmp
+~$*
+Thumbs.db
+.DS_Store
+
+# Data and generated artifacts
+# Individual order history stays local pending dataset usage permission.
+/docs/screenshots/06_customer_details.png
+*.csv
+*.parquet
+*.zip
+*.7z
+*.gz
+/data/processed/
+/data/raw/*
+!/data/raw/*.sql
+/outputs/*
+!/outputs/QA-results.md
+!/outputs/QA-changes.txt
+!/outputs/KPI-changes.txt
+/notebooks/*_old.ipynb
+/notebooks/*_practice_*.ipynb
+
+# Power BI local state and embedded models
+*.pbix
+*.pbit
+*.abf
+**/.pbi/
+**/.platform
+**/unappliedChanges.json
+/publication/
+

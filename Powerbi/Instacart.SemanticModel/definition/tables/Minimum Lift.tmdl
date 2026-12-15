@@ -1,0 +1,20 @@
+table 'Minimum Lift'
+	lineageTag: b6856bc7-3dc6-410b-beec-f202653ebece
+
+	column Choice
+		lineageTag: cbb1266e-0dbd-4df9-b31e-c55e9cc3cef8
+		summarizeBy: none
+		sourceColumn: [Choice]
+		sortByColumn: 'Minimum Lift'
+
+	column 'Minimum Lift'
+		lineageTag: 37c64c89-0b24-43fd-842a-c7b21234cfba
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Minimum Lift' = calculated
+		mode: import
+		source = DATATABLE("Choice", STRING, "Value", DOUBLE, {{"All", 0}, {"1×", 1}, {"2×", 2}, {"5×", 5}, {"10×", 10}, {"20×", 20}, {"50×", 50}, {"100×", 100}})
+
+	annotation PBI_Id = 55a598ed-00ca-4afa-a809-588d40d65d48
+

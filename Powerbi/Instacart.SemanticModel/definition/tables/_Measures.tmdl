@@ -1,0 +1,668 @@
+table _Measures
+	lineageTag: 1c565524-d3c6-41cc-8eef-f090ffb08322
+
+	measure 'Total Orders' = COUNTROWS(Fact_Orders)
+		formatString: 0
+		lineageTag: b972cb76-5ed7-475d-9521-f425f472c769
+
+	measure Customers = DISTINCTCOUNT(Dim_Customer[user_id])
+		formatString: 0.0
+		lineageTag: 3ee82abc-6873-4f58-8361-65f5a7704bd2
+
+	measure 'Total Prior Orders' =
+			CALCULATE([Total Orders],
+			                            Fact_Orders[eval_set] = "Prior" )
+		formatString: 0.00
+		lineageTag: 0ebb08bf-2b4a-499f-9388-7ec37529817f
+
+	measure 'Average Basket Size' = AVERAGE(Fact_Orders[basket_size])
+		lineageTag: 235ba144-a52a-4584-b9cc-21135c9d7a60
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Order Label' = FORMAT(COALESCE([Total Orders], 0), "#,0", "en-US") & " total order records"
+		lineageTag: 4d63cc55-c836-4488-8a56-2a935df265bf
+
+	measure 'Customers Label' = FORMAT(COALESCE([Customers], 0), "#,0", "en-US") & " unique customers"
+		lineageTag: e9f892dd-3f4e-49c4-95bb-3d43834f88f5
+
+	measure 'Prior Orders Label' = FORMAT(COALESCE([Total Prior Orders], 0), "#,0", "en-US") & " orders with prior baskets"
+		lineageTag: cc7e974c-d4fc-4b7d-9798-45190e88580e
+
+	measure 'Basket Size Label' = "Items per prior order"
+		lineageTag: c831b4d8-8494-45f9-a68b-6adf0fb89594
+
+	measure 'Busiest Hour' =
+			
+			MAXX(
+			    TOPN(
+			        1,
+			        VALUES(Fact_Orders[order_hour_of_day]),
+			        [Total Orders],
+			        DESC
+			    ),
+			    Fact_Orders[order_hour_of_day]
+			)
+		formatString: 0
+		lineageTag: d45ff3c7-e423-4373-9253-11ca995b7a15
+
+	measure 'Busiest Hour Label' =
+			
+			FORMAT(
+			    TIME([Busiest Hour], 0, 0),
+			    "h:mm AM/PM"
+			)
+		lineageTag: ac7e37fd-3a5a-4fb1-8572-0b17fbfa17b1
+
+	measure 'Top 2 Days Order Share' = ```
+			DIVIDE( CALCULATE( [Total Orders],
+			                                    TOPN(2,
+			                                         VALUES(Fact_Orders[order_dow]),
+			                                         [Total Orders],
+			                                         desc,
+			                                         Fact_Orders[order_dow],
+			                                         ASC
+			                                 )),
+			                                    [Total Orders]
+			)
+			                            
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 54fc733e-1c7a-4cfc-8a7a-6b6ffdb3a46e
+
+	measure 'Median Basket Size' =
+			CALCULATE(MEDIAN(Fact_Orders[basket_size]),
+			                                Fact_Orders[eval_set] = "prior"
+			                                )
+		lineageTag: 44e04af4-8f1b-4842-853c-7d5f8920d1c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Purchase Gap' =
+			CALCULATE(MEDIAN(Fact_Orders[days_since_prior_order]),
+			                                 Fact_Orders[order_number] > 1)
+		lineageTag: 5b1f76af-b50c-454b-94a0-f6e2ab11b924
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Basket Size Bar Color' =
+			
+			VAR CurrentValue = [Total Orders]
+			VAR MaxValue =
+			    MAXX(
+			        ALLSELECTED(Fact_Orders[basket_size]),
+			        CALCULATE([Total Orders])
+			    )
+			RETURN
+			    IF(
+			        CurrentValue = MaxValue,
+			        "#D3A44C",   -- highlight color
+			        "#47A575"    -- normal bar color
+			    )
+		lineageTag: 4c067848-f795-4bf6-8544-e4c8f4dbbabf
+
+	measure 'Total Product Purchases' = SUM(Fact_Customer_Product[purchase_count])
+		formatString: #,0
+		lineageTag: 93cb0d2e-562c-4b30-8116-ddb22dd4a6ae
+
+	measure 'Leading Product' =
+			
+			VAR TopProduct =
+			    TOPN(
+			        1,
+			        FILTER(
+			            SUMMARIZE(
+			                Dim_Product,
+			                Dim_Product[product_id],
+			                Dim_Product[product_name_clean]
+			            ),
+			            [Total Product Purchases] > 0
+			        ),
+			        [Total Product Purchases], DESC,
+			        Dim_Product[product_id], ASC
+			    )
+			RETURN
+			    MAXX(
+			        TopProduct,
+			        Dim_Product[product_name_clean]
+			    )
+		lineageTag: ce737e2f-f39b-4e7a-8b81-35228c1ba545
+
+	measure 'Leading Product Purchase' = ```
+			
+			var Top_product =  TOPN(1,
+			                        FILTER(
+			                               SUMMARIZE(Dim_Product,
+			                                        Dim_Product[product_id],
+			                                        Dim_Product[product_name_clean]
+			                               ),
+			                               [Total Product Purchases]>0
+			                        ),
+			                        [Total Product Purchases],
+			                        desc,
+			                        Dim_Product[product_id],
+			                        asc)
+			
+			    return 
+			          SUMX(Top_product,
+			                   [Total Product Purchases])
+			
+			            
+			```
+		formatString: #,0
+		lineageTag: 84d50408-8863-44d8-a368-af39d3c73069
+
+	measure 'Leading Product Label' =
+			VAR Purchases = [Leading Product Purchase]
+			RETURN
+			    IF(
+			        ISBLANK(Purchases),
+			        "No product purchases",
+			        FORMAT(Purchases, "#,0", "en-US") & IF(Purchases = 1, " prior product line", " prior product lines")
+			    )
+		lineageTag: 5429725d-4d26-42eb-b8d2-884cdf9bda37
+
+	measure 'Leading Department' =
+			VAR Leader =
+			    TOPN(
+			        1,
+			        FILTER(
+			            SUMMARIZE(Dim_Product, Dim_Product[department_id], Dim_Product[Department Display Name]),
+			            [Total Product Purchases] > 0
+			        ),
+			        [Total Product Purchases], DESC,
+			        Dim_Product[department_id], ASC
+			    )
+			RETURN MAXX(Leader, Dim_Product[Department Display Name])
+		lineageTag: 132076e5-0977-4338-9732-1241579c6ac3
+
+	measure 'Leading Department Purchases' = ```
+			
+			var top_department = TOPN(1,
+			                        FILTER(
+			                             SUMMARIZE(
+			                                      Dim_Product,
+			                                      Dim_Product[department_id],
+			                                      Dim_Product[department]
+			                             ),
+			                             [Total Product Purchases] > 0
+			                        ),
+			                        [Total Product Purchases],
+			                        desc,
+			                        Dim_Product[department_id],
+			                        asc)
+			
+			return 
+			        SUMX(top_department,
+			             [Total Product Purchases])
+			```
+		formatString: 0
+		lineageTag: 03e0d8b6-55c3-447f-9371-7f30c6d25968
+
+	measure 'Leading Department Label' =
+			VAR Purchases = [Leading Department Purchases]
+			RETURN
+			    IF(
+			        ISBLANK(Purchases),
+			        "No department purchases",
+			        FORMAT(Purchases, "#,0", "en-US") & IF(Purchases = 1, " prior product line", " prior product lines")
+			    )
+		lineageTag: ec2274c6-a585-423f-8ca7-490872bd9394
+
+	measure 'Product Reorder Rate' =
+			DIVIDE(SUM(Fact_Customer_Product[reorder_count]),
+			                                  [Total Product Purchases] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5ac8f93b-1dfe-4b1a-840a-540fb20b8eb0
+
+	measure 'Top Reorder Share' =
+			VAR Winner = [Top Reorder Product ID]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Winner),
+			        CALCULATE([Eligible Product Reorder Rate], KEEPFILTERS(Dim_Product[product_id] = Winner))
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 69b0af78-2c93-47e4-88e7-440d3a7a90a9
+
+	measure 'top reorder label' =
+			VAR Winner = [Top Reorder Product ID]
+			RETURN
+			    IF(
+			        ISBLANK(Winner),
+			        "No eligible products",
+			        CALCULATE(SELECTEDVALUE(Dim_Product[product_name_clean]), KEEPFILTERS(Dim_Product[product_id] = Winner))
+			    )
+		lineageTag: d5228f3a-7a02-45c3-bfe2-9ebc904497cd
+
+	measure 'prior item lines label' =
+			VAR Purchases = [Total Product Purchases]
+			RETURN
+			    IF(ISBLANK(Purchases), "No prior purchases", FORMAT(Purchases, "#,0", "en-US") & IF(Purchases = 1, " purchase", " purchases"))
+		lineageTag: 85fe2f0d-0a34-4663-ad19-186d1cfcd323
+
+	measure 'Median Product Purchases' =
+			VAR EligibleProducts =
+			    FILTER(ALLSELECTED(Dim_Product[product_id]), NOT ISBLANK([Eligible Product Reorder Rate]))
+			RETURN MEDIANX(EligibleProducts, [Total Product Purchases])
+		formatString: #,0
+		lineageTag: fb08081e-2a68-4eda-86ee-62f832486879
+
+	measure 'Median Product Reorder Rate' =
+			VAR EligibleProducts =
+			    FILTER(ALLSELECTED(Dim_Product[product_id]), NOT ISBLANK([Eligible Product Reorder Rate]))
+			RETURN MEDIANX(EligibleProducts, [Product Reorder Rate])
+		formatString: 0.00%
+		lineageTag: 68236b82-7612-4281-ad7b-e2abedec3b8c
+
+	measure 'Eligible Product Reorder Rate' =
+			IF([Total Product Purchases] > 1000,
+			                                    [Product Reorder Rate])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5c98641f-3836-4322-9e39-08d12fad81bf
+
+	measure 'Product Purchase Rank' =
+			VAR CurrentValue = [Total Product Purchases]
+			RETURN
+			    IF(
+			        CurrentValue > 0,
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Product Display Name]), [Total Product Purchases] > 0),
+			            [Total Product Purchases],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: 072f9ae8-6a28-4300-9068-e5cbfb7e1eed
+
+	measure 'Show Top N Products' =
+			VAR CurrentRank = [Product Purchase Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: e17f2ad9-911c-476e-8bb3-7e23f069b898
+
+	measure 'Department Purchase Rank' =
+			VAR CurrentValue = [Total Product Purchases]
+			RETURN
+			    IF(
+			        CurrentValue > 0,
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Department Display Name]), [Total Product Purchases] > 0),
+			            [Total Product Purchases],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: 7c85d352-ca2f-4ba6-b3f4-4b0fc904eba5
+
+	measure 'Show Top N Departments' =
+			VAR CurrentRank = [Department Purchase Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: 398940bc-3c3a-4a83-807b-a77eb7200446
+
+	measure 'Product Reorder Rank' =
+			VAR CurrentValue = [Eligible Product Reorder Rate]
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentValue),
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Product Display Name]), NOT ISBLANK([Eligible Product Reorder Rate])),
+			            [Eligible Product Reorder Rate],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: 805b6e17-5381-4abb-a9e5-dd7516060391
+
+	measure 'Show Top N Reorder Products' =
+			VAR CurrentRank = [Product Reorder Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: 91927a78-4bf7-4472-ad3f-e9216a48728e
+
+	measure 'Aisle Purchase Rank' =
+			VAR CurrentValue = [Total Product Purchases]
+			RETURN
+			    IF(
+			        CurrentValue > 0,
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Aisle Display Name]), [Total Product Purchases] > 0),
+			            [Total Product Purchases],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: a0cbf293-0d0b-4843-a7b8-404eeb9769e6
+
+	measure 'Show Top N Aisles' =
+			VAR CurrentRank = [Aisle Purchase Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: fad800d9-ce1f-4637-9751-697fefa2bebb
+
+	measure 'Dynamic Product Rank' =
+			SWITCH(SELECTEDVALUE('Performance Metric'[Performance Metric Order],0),
+			                              0, [Product Purchase Rank],
+			                              1,[Product Reorder Rank])
+		formatString: 0
+		lineageTag: 702e79af-49c1-4322-a301-d12c526e7c0b
+
+	measure 'Show Dynamic Top N Products' =
+			VAR CurrentRank = [Dynamic Product Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: 6a56ae9e-4d8d-4b01-bd45-82ddae454cf3
+
+	measure 'Top Reorder Product ID' =
+			VAR Winner =
+			    TOPN(
+			        1,
+			        FILTER(VALUES(Dim_Product[product_id]), NOT ISBLANK([Eligible Product Reorder Rate])),
+			        [Eligible Product Reorder Rate], DESC,
+			        Dim_Product[product_id], ASC
+			    )
+			RETURN MAXX(Winner, Dim_Product[product_id])
+		formatString: 0
+		lineageTag: 04db618d-957a-42d2-9f87-26bbfd7a4a6d
+
+	measure 'Top Product Chart Title' =
+			VAR MetricName = IF(SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0) = 1, "Reorder Rate", "Purchase Volume")
+			RETURN "Top " & 'Top N'[Top N Value] & " Products by " & MetricName
+		lineageTag: 7dfcb485-f5c1-4e56-8b06-6f5efb958610
+
+	measure 'Product Ranking Bar Color' = IF([Dynamic Product Rank] = 1, "#176A46", "#47A575")
+		lineageTag: 64a210de-f4a2-4f2b-b88e-c0251ed4c24b
+
+	measure 'Department Reorder Rank' =
+			VAR CurrentValue = [Product Reorder Rate]
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentValue),
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Department Display Name]), NOT ISBLANK([Product Reorder Rate])),
+			            [Product Reorder Rate],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: 8f4e98ae-97be-4eda-9279-3bac8ecf675c
+
+	measure 'Dynamic Department Rank' =
+			SWITCH(
+			    SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0),
+			    0, [Department Purchase Rank],
+			    1, [Department Reorder Rank]
+			)
+		formatString: 0
+		lineageTag: c5a6727c-66c2-495f-8c8b-e11fd5813a49
+
+	measure 'Show Dynamic Top N Departments' =
+			VAR CurrentRank = [Dynamic Department Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: 2df1a07e-b0e2-48be-86c4-a7099f32cd75
+
+	measure 'Top Department Chart Title' =
+			VAR MetricName = IF(SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0) = 1, "Reorder Rate", "Purchase Volume")
+			RETURN "Top " & 'Top N'[Top N Value] & " Departments by " & MetricName
+		lineageTag: 70ffd11e-a528-485d-a5bb-6816b5eb03e9
+
+	measure 'Department Ranking Bar Color' = IF([Dynamic Department Rank] = 1, "#176A46", "#47A575")
+		lineageTag: 171e7083-192c-4ec1-92be-177a742f3abc
+
+	measure 'Aisle Reorder Rank' =
+			VAR CurrentValue = [Product Reorder Rate]
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentValue),
+			        RANKX(
+			            FILTER(ALLSELECTED(Dim_Product[Aisle Display Name]), NOT ISBLANK([Product Reorder Rate])),
+			            [Product Reorder Rate],
+			            CurrentValue,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: a028b17a-6e96-477b-b191-40d7647a6b2c
+
+	measure 'Dynamic Aisle Rank' =
+			SWITCH(
+			    SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0),
+			    0, [Aisle Purchase Rank],
+			    1, [Aisle Reorder Rank]
+			)
+		formatString: 0
+		lineageTag: 017c4221-f795-4edf-8aae-53dea3ce275e
+
+	measure 'Show Dynamic Top N Aisles' =
+			VAR CurrentRank = [Dynamic Aisle Rank]
+			RETURN IF(NOT ISBLANK(CurrentRank) && CurrentRank <= 'Top N'[Top N Value], 1, 0)
+		formatString: 0
+		lineageTag: edae0330-fa91-4ead-ba3d-eb94de5279f0
+
+	measure 'Top Aisle Chart Title' =
+			VAR MetricName = IF(SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0) = 1, "Reorder Rate", "Purchase Volume")
+			RETURN "Top " & 'Top N'[Top N Value] & " Aisles by " & MetricName
+		lineageTag: 1b088009-ffb0-49a1-aa70-e151b61991c8
+
+	measure 'Aisle Ranking Bar Color' = IF([Dynamic Aisle Rank] = 1, "#176A46", "#47A575")
+		lineageTag: 27e2fae8-3a5e-4f42-a3b0-9d0a08b6f212
+
+	measure 'Repeat Ranking Bar Color' = IF([Product Reorder Rank] = 1, "#176A46", "#47A575")
+		lineageTag: 1d970a97-fb7a-498d-80dc-5a1d30147f4a
+
+	measure 'Top Product Chart Subtitle' =
+			IF(
+			    SELECTEDVALUE('Performance Metric'[Performance Metric Order], 0) = 1,
+			    "Reordered-line share | Products with more than 1,000 purchases",
+			    "Prior product lines purchased"
+			)
+		lineageTag: b497a743-184a-43b3-a152-5afe30fcfee2
+
+	measure 'High Engagement Customers' =
+			COALESCE(CALCULATE([Customers],
+			                                     KEEPFILTERS(Dim_Customer[segment] = "High Engagement")),0)
+		formatString: 0
+		lineageTag: 5068d867-8c85-426c-aea1-dac7d11f25e6
+
+	measure 'High Engagement Customer Share' =
+			DIVIDE([High Engagement Customers],
+			                                        [Customers])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 38709fc3-ee58-4fc8-8971-99c5694e9409
+
+	measure 'Median Customer Purchase Gap' = MEDIAN(Dim_Customer[average_purchase_gap])
+		lineageTag: f8533dd9-67e3-4e33-b838-d5168224f4fb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Infrequent Repeat Buyers' =
+			COALESCE(CALCULATE([Customers],
+			                                    KEEPFILTERS(Dim_Customer[behavioral_subgroup] = "Infrequent Repeat Buyers")),0)
+		lineageTag: 14a3b3c8-4444-4b40-a7ae-24a7117c80ab
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Segment Prior Order Share' =
+			
+			VAR TotalPriorAllSegments =
+			    CALCULATE(
+			        [Total Prior Orders],
+			        REMOVEFILTERS(Dim_Customer[segment])
+			    )
+			RETURN
+			    DIVIDE(
+			        [Total Prior Orders],
+			        TotalPriorAllSegments
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3973a8c5-0f34-4078-949b-452f798ab930
+
+	measure 'Median Customer Orders' = MEDIAN(Dim_Customer[total_prior_orders])
+		lineageTag: 03827906-2a24-4fdd-8cb2-8af2e9000336
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Customer Reorder Rate' = MEDIAN(Dim_Customer[reorder_rate])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 29a1c6f5-691c-4c40-b25b-7e7833d450d7
+
+	measure 'Median Customer Basket Size' = MEDIAN(Dim_Customer[avg_basket_size])
+		lineageTag: e26a6575-3a6a-4309-8a7e-e26426947341
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Qualifying Pairs' = COALESCE(COUNTROWS(FILTER(Market_Basket, [Basket Pair Eligible] = 1)), 0)
+		formatString: 0
+		lineageTag: 0b722567-accd-4993-a28a-69c7197f972c
+
+	measure 'Positive Lift Pairs' = CALCULATE([Qualifying Pairs], KEEPFILTERS(Market_Basket[lift] > 1))
+		formatString: 0
+		lineageTag: 657694b5-7985-4777-965a-e3edad09c466
+
+	measure 'Positive Lift Share' =
+			DIVIDE([Positive Lift Pairs],
+			                            [Qualifying Pairs])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 06953846-c65f-432d-b68b-b878345a1031
+
+	measure 'Maximum Co-orders' = MAXX(FILTER(Market_Basket, [Basket Pair Eligible] = 1), Market_Basket[orders])
+		formatString: 0
+		lineageTag: 8e5fc33f-ba82-41a2-b12d-6d87bba45fd8
+
+	measure 'Maximum Lift' = MAXX(FILTER(Market_Basket, [Basket Pair Eligible] = 1), Market_Basket[lift])
+		lineageTag: bd273147-9010-481a-a8c4-7c7a11780fc5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Unique Product Pairs' =
+			
+			DISTINCTCOUNT(Market_Basket[Product Pair])
+		formatString: 0
+		lineageTag: 19b19cd1-3561-4acd-9cb5-3b92369cc899
+
+	measure 'Emerging Customers' =
+			
+			COALESCE(
+			    CALCULATE(
+			        [Customers],
+			        KEEPFILTERS(
+			            Dim_Customer[segment] = "Promising / Emerging"
+			        )
+			    ),
+			    0
+			)
+		formatString: 0
+		lineageTag: 307dfbbd-84ad-4b89-8979-27f40216d89d
+
+	measure 'Median Reorder Rate for highengagementcustomer' = ```
+			CALCULATE([Median Customer Reorder Rate],
+			                                                             Dim_Customer[segment] = "High Engagement"
+			                                         
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1d1c42aa-6f80-47f7-9743-cafad36ec5dc
+
+	measure 'Repeat Purchase Evidence' = ```
+			FORMAT([High Engagement Customers],"#,0") & " customers; "  & FORMAT([Median Reorder Rate for highengagementcustomer] , "0.00%") & " median reorder rate " 
+			```
+		lineageTag: 2902d289-b56f-4edd-ac38-60ebd06d98d4
+
+	measure 'Median Purchase Gap for Emerging Customers' =
+			CALCULATE(MEDIAN(Dim_Customer[average_purchase_gap]),
+			                                                              Dim_Customer[segment] = "Promising / Emerging")
+		lineageTag: 75dce566-7df2-4936-b9b2-201322d0830a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Emerging Customer Evidence' = FORMAT([Emerging Customers], "#,##0") & " customers; " & FORMAT([Median Purchase Gap for Emerging Customers],"0" ) & " days median purchase gap "
+		lineageTag: e37ab7e1-2e2b-4b8b-aec9-cacec63fae55
+
+	measure 'Infrequent Repeat Evidence' = FORMAT([Infrequent Repeat Buyers] , "#,##0") & " customers in behavioral subgroup"
+		lineageTag: 6df06fa9-1a2c-4d31-ae8d-b22afe08f5bf
+
+	measure 'Cross-selling Evidence' = FORMAT([Positive Lift Pairs] , "#,##0") & " positive-lift qualifying pairs "
+		lineageTag: 131a910d-44e5-46e1-8b7f-e3a3b68367dc
+
+	measure 'Low / Other Customers' =
+			CALCULATE([Customers],
+			                                   Dim_Customer[segment] = "Low / Other Historical Engagement")
+		formatString: 0
+		lineageTag: 1657076f-2bf0-4c26-ab7c-57b8ef9798bc
+
+	measure 'Low / Other Customer Evidence' = FORMAT([Low / Other Customers] , "#,##0") & " historical low / other customers "
+		lineageTag: 5f9f4b7c-47c5-43af-9ccb-f0705ba95393
+
+	measure 'Observed Evidence' = ```
+			
+			SWITCH(
+			    SELECTEDVALUE(Growth_Opportunity[ID]),
+			    1, [Repeat Purchase Evidence],
+			    2, [Emerging Customer Evidence],
+			    3, [Infrequent Repeat Evidence],
+			    4, [Cross-selling Evidence],
+			    5, [Low / Other Customer Evidence],
+			    BLANK()
+			)
+			
+			```
+		lineageTag: 8df081fc-6ac5-4e61-9513-082b2b4d00b1
+
+	measure 'Pair Threshold Label' = VAR MinimumOrders = MAX(1000, SELECTEDVALUE('Minimum Co-orders'[Minimum Co-orders], 0)) RETURN "At least " & FORMAT(MinimumOrders, "#,0", "en-US") & " co-orders"
+		lineageTag: cc5a6e82-1905-40b7-962d-8a2ead6be506
+
+	measure 'Positive Pair Count Label' = FORMAT([Positive Lift Pairs], "#,0", "en-US") & " pairs with lift > 1"
+		lineageTag: a27a62d2-69ca-49a7-89ec-b17cd9631fbf
+
+	measure 'Co-order Peak Label' = "Most frequent qualifying pair"
+		lineageTag: 9740f97a-f3f4-4416-b6de-b08cdd048a07
+
+	measure 'Lift Peak Label' = "Strongest qualifying association"
+		lineageTag: 9faf3780-ac3b-449f-ac49-440faf490329
+
+	measure 'High Engagement Count Label' = FORMAT(COALESCE([High Engagement Customers], 0), "#,0", "en-US") & " high engagement customers"
+		lineageTag: c1ff9485-ca1f-4e11-bae6-82c17444e20f
+
+	measure 'Purchase Gap Unit Label' = "Days between purchases"
+		lineageTag: 02e721d1-737e-4067-ae3d-848cc2e80f87
+
+	measure 'High Engagement Share Label' = VAR FractionOfTotal = [High Engagement Customer Share] RETURN IF(ISBLANK(FractionOfTotal), "No customers in scope", FORMAT(FractionOfTotal, "0.00%", "en-US") & " of total customers")
+		lineageTag: 06d777d5-2fcc-4739-9bf6-59f1366fb022
+
+	measure 'Emerging Share Label' = VAR FractionOfTotal = DIVIDE([Emerging Customers], [Customers]) RETURN IF(ISBLANK(FractionOfTotal), "No customers in scope", FORMAT(FractionOfTotal, "0.00%", "en-US") & " of total customers")
+		lineageTag: d11e6656-10b1-4c37-9acf-394827138cff
+
+	measure 'Infrequent Repeat Share Label' = VAR FractionOfTotal = DIVIDE([Infrequent Repeat Buyers], [Customers]) RETURN IF(ISBLANK(FractionOfTotal), "No customers in scope", FORMAT(FractionOfTotal, "0.00%", "en-US") & " of total customers")
+		lineageTag: d2bb1562-208f-4784-b0b9-d22dc4aaafa0
+
+	measure 'Positive Lift Share Label' = VAR FractionOfTotal = [Positive Lift Share] RETURN IF(ISBLANK(FractionOfTotal), "No qualifying pairs in scope", FORMAT(FractionOfTotal, "0.00%", "en-US") & " of qualifying pairs")
+		lineageTag: 3c2a44de-7bd2-40f1-b641-a00801b3254a
+
+	column Value
+		formatString: 0
+		lineageTag: 25a76225-4b47-40dc-a2c5-2e403594598d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = { 0 }
+
+	annotation PBI_Id = ad97f9e4f54644c085646f39860d355a
+

@@ -1,0 +1,20 @@
+table 'Minimum Co-orders'
+	lineageTag: 7fe85b61-eacc-4cc4-8602-2b026bab4b1b
+
+	column Choice
+		lineageTag: 75f5abae-b95d-4be6-95b5-b6b46e46ea1b
+		summarizeBy: none
+		sourceColumn: [Choice]
+		sortByColumn: 'Minimum Co-orders'
+
+	column 'Minimum Co-orders'
+		lineageTag: 3b4f7629-a9d4-471c-ae19-dd9f24e83f51
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Minimum Co-orders' = calculated
+		mode: import
+		source = DATATABLE("Choice", STRING, "Value", DOUBLE, {{"All", 0}, {"1,000", 1000}, {"2,000", 2000}, {"5,000", 5000}, {"10,000", 10000}, {"25,000", 25000}, {"50,000", 50000}})
+
+	annotation PBI_Id = 7e56457a-5225-463b-bdcb-bf990e91e1e5
+

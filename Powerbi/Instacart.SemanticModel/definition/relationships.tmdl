@@ -1,0 +1,12 @@
+relationship AutoDetected_5733182c-0659-4e9d-83f5-b25b75bec2a7
+	fromColumn: Fact_Orders.user_id
+	toColumn: Dim_Customer.user_id
+
+relationship AutoDetected_13bac1e2-10a2-48c7-b1f7-55fd9b57a9a4
+	fromColumn: Fact_Customer_Product.user_id
+	toColumn: Dim_Customer.user_id
+
+relationship AutoDetected_861a72cb-45d3-4eaa-8875-ed33aaebdc4b
+	fromColumn: Fact_Customer_Product.product_id
+	toColumn: Dim_Product.product_id
+

@@ -1,0 +1,17 @@
+table 'Confidence Direction'
+	lineageTag: e7d011fd-42ae-400e-925d-9f4592f765e8
+
+	column Direction
+		lineageTag: 0bb72ff2-1138-49ef-835a-119664f98fea
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Direction]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Confidence Direction' = calculated
+		mode: import
+		source = DATATABLE("Direction" , STRING ,{ {"A → B"},{"B → A"} })
+
+	annotation PBI_Id = b1f4e0b4626e433bb91e29ab6af9f18a
+

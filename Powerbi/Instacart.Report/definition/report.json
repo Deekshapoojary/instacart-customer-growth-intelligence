@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU11",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU11",
+          "path": "BaseThemes/Fluent2-CY26SU11.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "01-executive-overview022665603075849083.png",
+          "path": "01-executive-overview022665603075849083.png",
+          "type": "Image"
+        },
+        {
+          "name": "01-executive-overview040208381558054396.png",
+          "path": "01-executive-overview040208381558054396.png",
+          "type": "Image"
+        },
+        {
+          "name": "01-executive-overview052191253961889617.png",
+          "path": "01-executive-overview052191253961889617.png",
+          "type": "Image"
+        },
+        {
+          "name": "02-product-intelligence4055088807352081.png",
+          "path": "02-product-intelligence4055088807352081.png",
+          "type": "Image"
+        },
+        {
+          "name": "02-product-intelligence4533955185205807.png",
+          "path": "02-product-intelligence4533955185205807.png",
+          "type": "Image"
+        },
+        {
+          "name": "02-product-intelligence8891129453688229.png",
+          "path": "02-product-intelligence8891129453688229.png",
+          "type": "Image"
+        },
+        {
+          "name": "03-customer-intelligence13317765250774027.png",
+          "path": "03-customer-intelligence13317765250774027.png",
+          "type": "Image"
+        },
+        {
+          "name": "03-customer-intelligence5878947576638244.png",
+          "path": "03-customer-intelligence5878947576638244.png",
+          "type": "Image"
+        },
+        {
+          "name": "03-customer-intelligence7722861382677907.png",
+          "path": "03-customer-intelligence7722861382677907.png",
+          "type": "Image"
+        },
+        {
+          "name": "04-cross-selling-basket9785217491030656.png",
+          "path": "04-cross-selling-basket9785217491030656.png",
+          "type": "Image"
+        },
+        {
+          "name": "05-growth-strategy6080975573191071.png",
+          "path": "05-growth-strategy6080975573191071.png",
+          "type": "Image"
+        },
+        {
+          "name": "Instacart_Logo_White_PMS9862774291823717.png",
+          "path": "Instacart_Logo_White_PMS9862774291823717.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

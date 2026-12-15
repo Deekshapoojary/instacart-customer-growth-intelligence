@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a8fdf250c11c539137a4",
+  "position": {
+    "x": 340,
+    "y": 148,
+    "z": 3000,
+    "height": 164,
+    "width": 456,
+    "tabOrder": 21000
+  },
+  "visualGroup": {
+    "displayName": "Total orders kpi",
+    "groupMode": "ScaleMode"
+  }
+}
