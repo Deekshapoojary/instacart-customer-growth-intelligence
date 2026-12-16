@@ -633,6 +633,21 @@ table _Measures
 	measure 'Lift Peak Label' = "Strongest qualifying association"
 		lineageTag: 9faf3780-ac3b-449f-ac49-440faf490329
 
+	measure 'Order time' = VAR H = SELECTEDVALUE(Fact_Orders[order_hour_of_day]) RETURN IF(NOT ISBLANK(H), FORMAT(TIME(H, 0, 0), "h:mm AM/PM", "en-US"))
+		lineageTag: 1bb3366d-e7ea-4376-b1d6-38746d0c24f7
+
+	measure 'Share of all orders' = DIVIDE([Total Orders], CALCULATE([Total Orders], REMOVEFILTERS(Fact_Orders[order_dow], Fact_Orders[order_hour_of_day])))
+		formatString: 0.00%
+		lineageTag: 3bccf3bb-79b0-401b-896b-185aa1049f57
+
+	measure 'Hourly order share' = DIVIDE([Total Orders], CALCULATE([Total Orders], REMOVEFILTERS(Fact_Orders[order_hour_of_day])))
+		formatString: 0.00%
+		lineageTag: 19d166f8-59b6-49a8-bfd5-de859bc12606
+
+	measure 'Share of prior orders' = DIVIDE([Total Prior Orders], CALCULATE([Total Prior Orders], REMOVEFILTERS(Fact_Orders[basket_size])))
+		formatString: 0.00%
+		lineageTag: 38fdc097-7624-493d-9980-feaca83faf4b
+
 	measure 'High Engagement Count Label' = FORMAT(COALESCE([High Engagement Customers], 0), "#,0", "en-US") & " high engagement customers"
 		lineageTag: c1ff9485-ca1f-4e11-bae6-82c17444e20f
 

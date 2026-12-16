@@ -28,7 +28,8 @@
               },
               "queryRef": "Fact_Orders.basket_size",
               "nativeQueryRef": "Average of basket_size",
-              "active": true
+              "active": true,
+              "displayName": "Basket size"
             }
           ]
         },
@@ -46,7 +47,27 @@
                 }
               },
               "queryRef": "_Measures.Total Orders",
-              "nativeQueryRef": "Total Orders"
+              "nativeQueryRef": "Total Orders",
+              "displayName": "Prior orders"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Share of prior orders"
+                }
+              },
+              "queryRef": "_Measures.Share of prior orders",
+              "nativeQueryRef": "% of prior orders",
+              "displayName": "% of prior orders"
             }
           ]
         }

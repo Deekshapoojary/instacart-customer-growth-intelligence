@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "043d051fcffe436e91b1",
   "position": {
-    "x": 331.75966721638321,
-    "y": 93.573239471287565,
+    "x": 332.17828491485778,
+    "y": 94.012722145714463,
     "z": 4000,
-    "height": 144.61318827380805,
-    "width": 461.0608708494351
+    "height": 144.15284062342886,
+    "width": 460.66233851400091
   },
   "visualGroup": {
     "displayName": "LEADING PRODUCT",

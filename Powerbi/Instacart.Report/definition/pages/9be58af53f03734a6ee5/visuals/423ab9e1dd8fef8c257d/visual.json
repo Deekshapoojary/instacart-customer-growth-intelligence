@@ -28,7 +28,8 @@
               },
               "queryRef": "Fact_Orders.order_hour_of_day",
               "nativeQueryRef": "order_hour_of_day",
-              "active": true
+              "active": true,
+              "displayName": "Hour code"
             }
           ]
         },
@@ -47,6 +48,40 @@
               },
               "queryRef": "_Measures.Total Orders",
               "nativeQueryRef": "Total Orders"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Order time"
+                }
+              },
+              "queryRef": "_Measures.Order time",
+              "nativeQueryRef": "Hour",
+              "displayName": "Hour"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Hourly order share"
+                }
+              },
+              "queryRef": "_Measures.Hourly order share",
+              "nativeQueryRef": "% of total orders",
+              "displayName": "% of total orders"
             }
           ]
         }
